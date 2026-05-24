@@ -1,0 +1,23 @@
+artifact_path: /home/bead_textile/MLOps_Project_03/ml_pipeline/mlruns/1/models/m-c8fb06884b1d4af092783b648e6322a6/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.14.4
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+mlflow_version: 3.12.0
+model_id: m-c8fb06884b1d4af092783b648e6322a6
+model_size_bytes: 161443
+model_uuid: m-c8fb06884b1d4af092783b648e6322a6
+prompts: null
+run_id: a50de08e141140f7ac58b1c196dba73d
+utc_time_created: '2026-05-23 17:12:01.953846'

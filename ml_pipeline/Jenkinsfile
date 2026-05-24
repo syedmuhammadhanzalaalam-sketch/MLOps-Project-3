@@ -1,0 +1,105 @@
+pipeline {
+    agent {
+        kubernetes {
+            yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+  - name: python
+    image: python:3.12-slim
+    command: ["cat"]
+    tty: true
+'''
+        }
+    }
+
+    stages {
+
+        stage('Setup and Train') {
+            steps {
+                container('python') {
+
+                    script {
+
+                        sh 'rm -rf *'
+
+                        writeFile file: 'train.py', text: '''
+import pandas as pd
+import mlflow
+import mlflow.sklearn
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+mlflow.set_experiment("Iris_Classification_Project")
+
+with mlflow.start_run():
+
+    iris = load_iris()
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        iris.data,
+        iris.target,
+        test_size=0.2,
+        random_state=42
+    )
+
+    model = RandomForestClassifier(
+        n_estimators=100,
+        random_state=42
+    )
+
+    model.fit(X_train, y_train)
+
+    accuracy = model.score(X_test, y_test)
+
+    mlflow.log_metric("accuracy", accuracy)
+
+    print(f"Logged Accuracy: {accuracy}")
+
+    mlflow.sklearn.log_model(
+        model,
+        "iris_model",
+        registered_model_name="IrisModelV1"
+    )
+
+    print("Model registered in MLflow Registry!")
+'''
+                        sh '''
+python3 -m pip install --upgrade pip
+
+pip install --no-cache-dir \
+    setuptools==69.5.1 \
+    wheel \
+    mlflow==2.11.0 \
+    pandas==2.2.1 \
+    scikit-learn==1.4.1.post1
+
+python3 train.py
+'''
+                    }
+                }
+            }
+        }
+
+        stage('Verify Results') {
+            steps {
+                container('python') {
+                    sh 'ls -R mlruns || echo "No MLflow runs found yet."'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "FINALLY! Build Successful!"
+        }
+
+        failure {
+            echo "Build Failed!"
+        }
+    }
+}

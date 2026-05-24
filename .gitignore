@@ -1,0 +1,7 @@
+.terraform/
+terraform.tfstate*
+*.exe
+*-amd64
+mlruns/
+__pycache__/
+.git/
